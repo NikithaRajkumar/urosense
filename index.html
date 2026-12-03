@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f7fa" />
+    <meta
+      name="description"
+      content="Read-only UroSense urine output monitoring dashboard"
+    />
+    <title>UroSense | Patient Monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="UroSense dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path
+                d="M16 3.5c-3.1 4.7-8.5 10.1-8.5 16a8.5 8.5 0 0 0 17 0c0-5.9-5.4-11.3-8.5-16Z"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 20.5c.5 2 2 3 4 3.2"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-copy"
+            ><strong>UroSense</strong><small>CLINICAL MONITORING</small></span
+          >
+        </a>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="nav-list">
+          <a class="nav-link active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" href="#monitoring">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" />
+              <circle cx="7" cy="15" r="1" />
+              <circle cx="11" cy="11" r="1" />
+              <circle cx="14" cy="13" r="1" />
+              <circle cx="19" cy="7" r="1" />
+            </svg>
+            <span>Patient Monitoring</span>
+          </a>
+          <a class="nav-link" href="#analytics">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5h16M6.5 16V9m5 7V4.5m5 11.5v-5" />
+            </svg>
+            <span>Analytics</span>
+          </a>
+          <a class="nav-link" href="#history">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4.5 7.5h15m-13 0 1 12h9l1-12M9 7.5V5h6v2.5M10 11v5m4-5v5"
+              />
+            </svg>
+            <span>Patient History</span>
+          </a>
+          <a class="nav-link" href="#alerts">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9ZM10 21h4"
+              />
+            </svg>
+            <span>Clinical Alerts</span>
+            <span class="nav-count" id="nav-alert-count" hidden>0</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="device-note">
+            <span class="device-note-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3.5v17m-8.5-8.5h17M6 6l12 12M18 6 6 18" />
+              </svg>
+            </span>
+            <div>
+              <strong>UroSense device</strong
+              ><span>ESP32 monitoring prototype</span>
+            </div>
+          </div>
+          <p class="sidebar-foot">
+            Prototype dashboard<br />Read-only Firebase view
+          </p>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="page-heading">
+            <p class="eyebrow">CLINICAL OVERVIEW</p>
+            <h1>Patient Monitoring</h1>
+            <p class="subtitle">
+              Real-time urine output monitoring and clinical support.
+            </p>
+          </div>
+          <div class="connection-panel">
+            <span
+              class="connection-indicator"
+              id="connection-indicator"
+              aria-hidden="true"
+            ></span>
+            <div>
+              <strong id="connection-label">Connecting to Firebase</strong
+              ><span id="last-updated">Waiting for data</span>
+            </div>
+          </div>
+        </header>
+
+        <div
+          class="system-message"
+          id="system-message"
+          role="status"
+          hidden
+        ></div>
+
+        <section
+          class="patient-panel panel"
+          id="monitoring"
+          aria-labelledby="patient-title"
+        >
+          <div class="patient-main">
+            <div class="patient-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 20c.4-3.4 3.2-5.5 7-5.5s6.6 2.1 7 5.5" />
+              </svg>
+            </div>
+            <div class="patient-copy">
+              <span class="eyebrow">SELECTED PATIENT</span>
+              <h2 id="patient-title">No patient selected</h2>
+              <div class="patient-meta">
+                <span
+                  ><span class="meta-label">Weight</span
+                  ><strong id="patient-weight">—</strong></span
+                >
+                <span class="meta-divider"></span>
+                <span
+                  ><span class="meta-label">Bag emptyings</span
+                  ><strong id="bag-empty-count">—</strong></span
+                >
+                <span class="monitoring-state" id="monitoring-state"
+                  ><i></i><span>Waiting for data</span></span
+                >
+              </div>
+            </div>
+          </div>
+          <label class="select-wrap" for="patient-select">
+            <span>Patient record</span>
+            <select id="patient-select" aria-label="Select patient" disabled>
+              <option value="">Loading patients…</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="section-block" aria-labelledby="live-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE OBSERVATION</p>
+              <h2 id="live-title">Urine output at a glance</h2>
+            </div>
+            <span class="updated-pill"
+              ><span class="live-dot"></span>Realtime data</span
+            >
+          </div>
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Current bag volume</span
+                ><span class="metric-icon teal" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path
+                      d="M12 3.5c-2.5 3.8-6.5 7.9-6.5 12a6.5 6.5 0 0 0 13 0c0-4.1-4-8.2-6.5-12Z"
+                    /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="current-volume">—</strong><span>mL</span>
+              </div>
+              <p class="metric-caption">Current collected volume</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Cumulative output</span
+                ><span class="metric-icon blue" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="cumulative-urine">—</strong><span>mL</span>
+              </div>
+              <p class="metric-caption">Since patient monitoring began</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Total urine output</span
+                ><span class="metric-icon navy" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M6 4.5h12v15H6zM9 8h6m-6 4h6m-6 4h3" /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="total-urine">—</strong><span>mL</span>
+              </div>
+              <p class="metric-caption">Total recorded output</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Hourly output</span
+                ><span class="metric-icon amber" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M12 7v5l3.5 2" /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="hourly-output">—</strong><span>mL/hr</span>
+              </div>
+              <p class="metric-caption">Current hourly urine output</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Weight-adjusted output</span
+                ><span class="metric-icon teal" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M5 8h14l1.5 11h-17L5 8Zm3 0a4 4 0 0 1 8 0" /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="output-per-kg">—</strong><span>mL/kg/hr</span>
+              </div>
+              <p class="metric-caption">Output adjusted by patient weight</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-label">Consecutive low periods</span
+                ><span class="metric-icon red" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M12 3.5 21 20H3l9-16.5ZM12 9v5m0 3h.01" /></svg
+                ></span>
+              </div>
+              <div class="metric-value">
+                <strong id="low-output-periods">—</strong><span>periods</span>
+              </div>
+              <p class="metric-caption">Reported by the monitoring device</p>
+            </article>
+          </div>
+        </section>
+
+        <section
+          class="section-block"
+          id="alerts"
+          aria-labelledby="alerts-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CLINICAL REVIEW</p>
+              <h2 id="alerts-title">Clinical alert status</h2>
+            </div>
+          </div>
+          <div class="alert-card normal" id="clinical-alert" role="status">
+            <div class="alert-status-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7" /></svg>
+            </div>
+            <div class="alert-copy">
+              <strong id="alert-heading">No alert condition</strong>
+              <p id="alert-description">
+                Select a patient with live data to review the current low-output
+                status.
+              </p>
+              <p class="alert-disclaimer">
+                Prototype support alert only. This is not an AKI diagnosis or AI
+                prediction.
+              </p>
+            </div>
+            <div class="alert-details" id="alert-details" hidden>
+              <span>Patient <strong id="alert-patient">—</strong></span>
+              <span>Output <strong id="alert-output">—</strong></span>
+              <span>Low periods <strong id="alert-periods">—</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section-block"
+          id="analytics"
+          aria-labelledby="analytics-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PATIENT-SPECIFIC TRENDS</p>
+              <h2 id="analytics-title">Urine output analytics</h2>
+            </div>
+            <span class="data-source-note"
+              >Based on available hourly reports</span
+            >
+          </div>
+          <div class="charts-grid">
+            <article class="chart-card">
+              <div class="chart-heading">
+                <div>
+                  <h3>Hourly urine output</h3>
+                  <p>Urine produced per hourly report</p>
+                </div>
+                <span class="chart-unit">mL</span>
+              </div>
+              <div class="chart-empty" id="hourly-chart-empty" hidden>
+                No hourly reports are available for this patient yet.
+              </div>
+              <div class="chart-canvas-wrap" id="hourly-chart-wrap">
+                <canvas
+                  id="hourly-chart"
+                  aria-label="Hourly urine output chart"
+                ></canvas>
+              </div>
+            </article>
+            <article class="chart-card">
+              <div class="chart-heading">
+                <div>
+                  <h3>Weight-adjusted output</h3>
+                  <p>Output per kilogram per hourly report</p>
+                </div>
+                <span class="chart-unit">mL/kg/hr</span>
+              </div>
+              <div class="chart-empty" id="adjusted-chart-empty" hidden>
+                No weight-adjusted hourly reports are available for this patient
+                yet.
+              </div>
+              <div class="chart-canvas-wrap" id="adjusted-chart-wrap">
+                <canvas
+                  id="adjusted-chart"
+                  aria-label="Weight-adjusted urine output chart"
+                ></canvas>
+              </div>
+            </article>
+          </div>
+          <p class="chart-footnote">
+            Source records do not include timestamps. Reports are shown in
+            database record order and are not assigned clock times.
+          </p>
+        </section>
+
+        <section
+          class="section-block"
+          id="bag-history"
+          aria-labelledby="bag-events-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">COLLECTION RECORD</p>
+              <h2 id="bag-events-title">Bag emptying history</h2>
+            </div>
+            <span class="record-count" id="bag-event-total">0 events</span>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Event</th>
+                    <th>Emptying count</th>
+                    <th>Collected volume</th>
+                  </tr>
+                </thead>
+                <tbody id="bag-events-body">
+                  <tr>
+                    <td class="table-empty" colspan="4">
+                      Select a patient to view bag events.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="section-block"
+          id="history"
+          aria-labelledby="history-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PATIENT RECORDS</p>
+              <h2 id="history-title">Patient history</h2>
+            </div>
+            <span class="record-count" id="patient-record-total"
+              >0 records</span
+            >
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Weight</th>
+                    <th>Total urine output</th>
+                    <th>Bag-emptying events</th>
+                  </tr>
+                </thead>
+                <tbody id="patient-history-body">
+                  <tr>
+                    <td class="table-empty" colspan="4">
+                      Waiting for patient records…
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="footer-note">
+          <span>UroSense prototype · Read-only monitoring interface</span>
+          <span
+            >Not validated for clinical decision-making. Configure Firebase
+            Authentication and restrictive database security rules before using
+            real patient data.</span
+          >
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
